@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control EPP - MARVISUR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --primary-dark: #1a252f;
+            --secondary: #e74c3c;
+            --secondary-dark: #c0392b;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --gray: #95a5a6;
+            --light-blue: #eaf7ff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 10px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 15px;
+            border-radius: 12px;
+            margin-top: 5px;
+            background: linear-gradient(to right, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent) 0%, var(--secondary) 100%);
+        }
+        
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 5px;
+        }
+        
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo-marvisur {
+            font-weight: 800;
+            font-size: 32px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+            line-height: 1;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+        
+        .logo-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 8px;
+            font-style: italic;
+            color: var(--light);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        h1, h2, h3 {
+            color: var(--primary-dark);
+        }
+        
+        h1 {
+            font-size: 1.4rem;
+            margin: 15px 0 5px 0;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            padding: 16px;
+            background: linear-gradient(to right, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            background: linear-gradient(to right, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: linear-gradient(to right, var(--gray) 0%, #7f8c8d 100%);
+        }
+        
+        button.secondary:hover {
+            background: linear-gradient(to right, #7f8c8d 0%, var(--gray) 100%);
+        }
+        
+        button.success {
+            background: linear-gradient(to right, var(--success) 0%, #219653 100%);
+        }
+        
+        .epp-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 14px;
+            background: var(--light-blue);
+            border-radius: 8px;
+            border: 1px solid #d1e9ff;
+            transition: transform 0.2s;
+        }
+        
+        .epp-item:hover {
+            transform: translateX(5px);
+            background: #ddeffd;
+            border-color: var(--accent);
+        }
+        
+        .epp-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 12px;
+            transform: scale(1.5);
+        }
+        
+        .epp-item input[type="number"] {
+            width: 70px;
+            margin-left: 10px;
+            text-align: center;
+        }
+        
+        .epp-item label {
+            margin: 0;
+            font-weight: normal;
+            flex-grow: 1;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 18px 0;
+            text-align: center;
+            display: none;
+            border-left: 4px solid var(--success);
+        }
+        
+        .history {
+            margin-top: 30px;
+        }
+        
+        .history-item {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent);
+            transition: transform 0.2s;
+        }
+        
+        .history-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .sync-status {
+            text-align: center;
+            padding: 12px;
+            font-size: 14px;
+            color: var(--gray);
+            background: var(--light);
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f8f9fa;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: -1px;
+            display: flex;
+        }
+        
+        .tab button {
+            flex: 1;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 16px;
+            transition: 0.3s;
+            font-size: 16px;
+            background-color: inherit;
+            color: var(--dark);
+            margin: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        
+        .tab button:hover {
+            background-color: #e9ecef;
+        }
+        
+        .tab button.active {
+            background: linear-gradient(to right, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            animation: fadeEffect 0.5s;
+            background: white;
+        }
+        
+        @keyframes fadeEffect {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+        
+        #newEntryTab {
+            display: block;
+        }
+        
+        .offline-warning {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            text-align: center;
+            display: none;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .install-button {
+            margin: 18px 0;
+        }
+        
+        .current-date {
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 12px 0;
+            padding: 12px;
+            background: var(--light-blue);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-controls select, .filter-controls input {
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .employee-summary {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--light-blue);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #d1e9ff;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: var(--accent);
+            color: white;
+            font-size: 12px;
+            margin-left: 8px;
+            font-weight: bold;
+        }
+        
+        .quantity-input {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-input input {
+            width: 70px;
+            margin-left: 10px;
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 140px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e3e3e3;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 8px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .app-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            color: var(--gray);
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        .logo-graphic {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        
+        .logo-graphic-item {
+            width: 30px;
+            height: 5px;
+            background: var(--accent);
+            margin: 0 3px;
+            border-radius: 2px;
+        }
+        
+        .logo-graphic-item:nth-child(2) {
+            background: var(--secondary);
+        }
+        
+        .logo-graphic-item:nth-child(3) {
+            background: var(--primary);
+        }
+        
+        /* Estilos para el buscador */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            padding-right: 40px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .employee-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            position: absolute;
+            width: 100%;
+            background: white;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .employee-list-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .employee-list-item:hover {
+            background-color: var(--light-blue);
+        }
+        
+        .employee-list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .employee-branch {
+            font-size: 12px;
+            color: var(--gray);
+            background: #f3f3f3;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .quick-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .quick-stat {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        
+        .quick-stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .quick-stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .branch-filter {
+            margin-bottom: 15px;
+        }
+        
+        .no-results {
+            padding: 15px;
+            text-align: center;
+            color: var(--gray);
+            font-style: italic;
+        }
+        
+        /* Nuevos estilos para la gestión de estados */
+        .status-select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .status-dotacion {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-implementacion {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-internamiento {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-perdida {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-entregado {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-falta-firmar {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .status-deteriorado {
+            background-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .employee-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .file-upload {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .file-upload:hover {
+            background: #e9ecef;
+        }
+        
+        .file-upload i {
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .employee-table th, .employee-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .employee-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .employee-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .action-button {
+            padding: 6px 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* Nuevos estilos para gestión de EPP y sucursales */
+        .management-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .item-list {
+            margin-top: 15px;
+        }
+        
+        .item-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .item-list-item:hover {
+            background: #f1f1f1;
+        }
+        
+        .delete-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .add-form input {
+            flex: 1;
+        }
+        
+        .add-form button {
+            width: auto;
+            padding: 10px 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .logo-marvisur {
+                font-size: 28px;
+            }
+            
+            .tab {
+                flex-direction: column;
+            }
+            
+            .epp-item {
+                flex-wrap: wrap;
+            }
+            
+            .quantity-input {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .quick-stat {
+                min-width: calc(50% - 10px);
+            }
+            
+            .employee-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .add-form {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animaciones */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Mejoras para la visualización en móviles */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px 10px;
+            }
+            
+            .tabcontent {
+                padding: 15px;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            input, select, textarea {
+                padding: 12px;
+            }
+            
+            button {
+                padding: 14px;
+            }
+            
+            .quick-stat {
+                min-width: 100%;
+            }
+            
+            .employee-list-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <div class="logo-marvisur">MARVISUR</div>
+                </div>
+                <div class="logo-subtitle">Toda carga a nivel nacional</div>
+                <div class="logo-graphic">
+                    <div class="logo-graphic-item"></div>
+                    <div class="logo-graphic-item"></div>
+                    <div class="logo-graphic-item"></div>
+                </div>
+            </div>
+            <h1><i class="fas fa-hard-hat"></i> Control de EPP</h1>
+        </div>
+        
+        <div class="current-date">
+            <i class="fas fa-calendar-alt"></i> Hoy es: <span id="currentDate"></span>
+        </div>
+        
+        <div class="offline-warning" id="offlineWarning">
+            <i class="fas fa-wifi"></i> Estás trabajando sin conexión. Los datos se sincronizarán cuando recuperes la conexión.
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-label">Total Entregas</div>
+                <div class="stat-number" id="totalDeliveries">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Empleados Registrados</div>
+                <div class="stat-number" id="totalEmployees">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">EPP Entregados</div>
+                <div class="stat-number" id="totalEPP">0</div>
+            </div>
+        </div>
+        
+        <div class="tab">
+            <button class="tablink active" onclick="openTab('newEntryTab')"><i class="fas fa-plus-circle"></i> Nueva Entrega</button>
+            <button class="tablink" onclick="openTab('historyTab')"><i class="fas fa-history"></i> Historial</button>
+            <button class="tablink" onclick="openTab('summaryTab')"><i class="fas fa-chart-pie"></i> Resumen</button>
+            <button class="tablink" onclick="openTab('employeesTab')"><i class="fas fa-users"></i> Empleados</button>
+            <button class="tablink" onclick="openTab('managementTab')"><i class="fas fa-cog"></i> Administrar</button>
+        </div>
+        
+        <div id="newEntryTab" class="tabcontent">
+            <div class="form-group">
+                <label for="employeeName"><i class="fas fa-user"></i> Nombre del Empleado *</label>
+                <input type="text" id="employeeName" placeholder="Ingrese el nombre completo" list="employeeList">
+                <datalist id="employeeList"></datalist>
+            </div>
+            
+            <div class="form-group">
+                <label for="deliveryDate"><i class="fas fa-calendar"></i> Fecha de Entrega *</label>
+                <input type="date" id="deliveryDate">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-tshirt"></i> Elementos de EPP Entregados *</label>
+                <div id="eppItemsContainer">
+                    <!-- Los elementos EPP se cargarán dinámicamente -->
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="eppStatus"><i class="fas fa-tag"></i> Estado del EPP *</label>
+                <select id="eppStatus">
+                    <option value="DOTACION">DOTACION</option>
+                    <option value="IMPLEMENTACION">IMPLEMENTACION</option>
+                    <option value="INTERNAMIENTO">INTERNAMIENTO</option>
+                    <option value="PERDIDA">PERDIDA</option>
+                    <option value="ENTREGADO">ENTREGADO</option>
+                    <option value="FALTA FIRMAR">FALTA FIRMAR</option>
+                    <option value="DETERIORADO">DETERIORADO</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="observations"><i class="fas fa-sticky-note"></i> Observaciones</label>
+                <textarea id="observations" placeholder="Observaciones adicionales" rows="2"></textarea>
+            </div>
+            
+            <button onclick="saveData()"><i class="fas fa-save"></i> Guardar Entrega</button>
+            
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i> Entrega registrada correctamente
+            </div>
+            
+            <div class="sync-status" id="syncStatus">
+                <i class="fas fa-cloud"></i> Conectado a Google Sheets
+            </div>
+        </div>
+        
+        <div id="historyTab" class="tabcontent">
+            <h2><i class="fas fa-history"></i> Historial de Entregas</h2>
+            
+            <div class="filter-controls">
+                <div class="form-group">
+                    <label for="filterEmployee">Filtrar por empleado:</label>
+                    <select id="filterEmployee">
+                        <option value="">Todos los empleados</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="filterEPP">Filtrar por EPP:</label>
+                    <select id="filterEPP">
+                        <option value="">Todos los EPP</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="filterStatus">Filtrar por estado:</label>
+                    <select id="filterStatus">
+                        <option value="">Todos los estados</option>
+                        <option value="DOTACION">DOTACION</option>
+                        <option value="IMPLEMENTACION">IMPLEMENTACION</option>
+                        <option value="INTERNAMIENTO">INTERNAMIENTO</option>
+                        <option value="PERDIDA">PERDIDA</option>
+                        <option value="ENTREGADO">ENTREGADO</option>
+                        <option value="FALTA FIRMAR">FALTA FIRMAR</option>
+                        <option value="DETERIORADO">DETERIORADO</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="filterDate">Filtrar por fecha:</label>
+                    <input type="date" id="filterDate">
+                </div>
+            </div>
+            
+            <div id="historyList">
+                <!-- Los registros históricos se cargarán aquí -->
+            </div>
+            
+            <button class="secondary" onclick="loadHistory()"><i class="fas fa-sync"></i> Actualizar</button>
+        </div>
+        
+        <div id="summaryTab" class="tabcontent">
+            <h2><i class="fas fa-chart-pie"></i> Resumen por Empleado</h2>
+            
+            <div class="branch-filter">
+                <label for="branchFilter"><i class="fas fa-building"></i> Filtrar por sucursal:</label>
+                <select id="branchFilter">
+                    <option value="">Todas las sucursales</option>
+                </select>
+            </div>
+            
+            <div class="search-container">
+                <label for="employeeSearch"><i class="fas fa-search"></i> Buscar empleado:</label>
+                <input type="text" id="employeeSearch" class="search-input" placeholder="Escribe el nombre o apellido del empleado...">
+                <i class="fas fa-search search-icon"></i>
+                <div id="employeeListContainer" class="employee-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="summaryEmployee">Seleccionar empleado:</label>
+                <select id="summaryEmployee">
+                    <option value="">Seleccione un empleado</option>
+                </select>
+            </div>
+            
+            <div id="employeeSummary" class="employee-summary">
+                <p>Seleccione un empleado para ver su historial de EPP</p>
+            </div>
+
+            <div id="employeeQuickStats" class="quick-stats">
+                <!-- Estadísticas rápidas del empleado seleccionado -->
+            </div>
+        </div>
+
+        <div id="employeesTab" class="tabcontent">
+            <h2><i class="fas fa-users"></i> Gestión de Empleados</h2>
+            
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-file-excel"></i>
+                <p>Haga clic aquí para cargar base de datos de empleados</p>
+                <p><small>Formatos soportados: XLSX, XLS, CSV</small></p>
+                <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls,.csv">
+            </div>
+            
+            <div class="management-section">
+                <h3><i class="fas fa-user-plus"></i> Agregar Nuevo Empleado</h3>
+                <div class="add-form">
+                    <input type="text" id="newEmployeeName" placeholder="Nombre completo del empleado">
+                    <select id="newEmployeeBranch">
+                        <option value="">Seleccionar sucursal</option>
+                    </select>
+                    <button onclick="addNewEmployee()"><i class="fas fa-plus"></i> Agregar</button>
+                </div>
+            </div>
+            
+            <div class="filter-controls">
+                <div class="form-group">
+                    <label for="filterEmployeeBranch">Filtrar por sucursal:</label>
+                    <select id="filterEmployeeBranch">
+                        <option value="">Todas las sucursales</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="filterEmployeeStatus">Filtrar por estado:</label>
+                    <select id="filterEmployeeStatus">
+                        <option value="">Todos los estados</option>
+                        <option value="DOTACION">DOTACION</option>
+                        <option value="IMPLEMENTACION">IMPLEMENTACION</option>
+                        <option value="INTERNAMIENTO">INTERNAMIENTO</option>
+                        <option value="PERDIDA">PERDIDA</option>
+                        <option value="ENTREGADO">ENTREGADO</option>
+                        <option value="FALTA FIRMAR">FALTA FIRMAR</option>
+                        <option value="DETERIORADO">DETERIORADO</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="employeesTableContainer">
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Sucursal</th>
+                            <th>Estado EPP</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTableBody">
+                        <!-- Los empleados se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="managementTab" class="tabcontent">
+            <h2><i class="fas fa-cog"></i> Administrar Sistema</h2>
+            
+            <div class="management-section">
+                <h3><i class="fas fa-store"></i> Gestionar Sucursales</h3>
+                <div class="add-form">
+                    <input type="text" id="newBranchName" placeholder="Nombre de la nueva sucursal">
+                    <button onclick="addNewBranch()"><i class="fas fa-plus"></i> Agregar Sucursal</button>
+                </div>
+                
+                <div class="item-list" id="branchesList">
+                    <!-- Las sucursales se cargarán aquí -->
+                </div>
+            </div>
+            
+            <div class="management-section">
+                <h3><i class="fas fa-hard-hat"></i> Gestionar Elementos EPP</h3>
+                <div class="add-form">
+                    <input type="text" id="newEppItem" placeholder="Nombre del nuevo elemento EPP">
+                    <button onclick="addNewEppItem()"><i class="fas fa-plus"></i> Agregar EPP</button>
+                </div>
+                
+                <div class="item-list" id="eppItemsList">
+                    <!-- Los elementos EPP se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+
+        <div class="install-button" id="installButton" style="display: none;">
+            <button class="secondary" onclick="installApp()"><i class="fas fa-download"></i> Instalar App</button>
+        </div>
+        
+        <div class="app-footer">
+            <p>MARVISUR - Toda carga a nivel nacional</p>
+            <p>Sistema de Control de EPP v2.0</p>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de empleados (se cargará desde Excel)
+        let employeesDatabase = [];
+        let sucursales = [];
+        let eppItems = [];
+
+        // Configuración inicial
+        document.addEventListener('DOMContentLoaded', function() {
+            // Establecer fecha actual
+            const today = new Date();
+            document.getElementById('deliveryDate').valueAsDate = today;
+            
+            // Mostrar fecha formateada
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('es-ES', options);
+            
+            // Cargar datos iniciales
+            loadInitialData();
+            
+            // Configurar event listeners para checkboxes
+            setupCheckboxListeners();
+            
+            // Configurar buscador de empleados
+            setupEmployeeSearch();
+            
+            // Configurar carga de archivos
+            setupFileUpload();
+        });
+        
+        // Cargar datos iniciales
+        function loadInitialData() {
+            // Cargar datos desde localStorage si existen
+            const savedEmployees = localStorage.getItem('employeesDatabase');
+            const savedBranches = localStorage.getItem('sucursales');
+            const savedEppItems = localStorage.getItem('eppItems');
+            
+            if (savedEmployees) {
+                employeesDatabase = JSON.parse(savedEmployees);
+            }
+            
+            if (savedBranches) {
+                sucursales = JSON.parse(savedBranches);
+            } else {
+                // Sucursales por defecto
+                sucursales = [
+                    "AREQUIPA - CERRO JULI",
+                    "AREQUIPA - CONO NORTE",
+                    "AREQUIPA - GARCI",
+                    "DPTO - APD",
+                    "DPTO - ASESORIA LEGAL",
+                    "DPTO - CONTABILIDAD Y FINANZAS",
+                    "DPTO - CONTROL INTERNO",
+                    "DPTO - FLOTA VEHICULAR",
+                    "DPTO - LOGISTICA",
+                    "DPTO - MANTENIMIENTO",
+                    "DPTO - ORGANIZACION Y METODOS",
+                    "DPTO - RECURSOS HUMANOS",
+                    "DPTO - SEGURIDAD Y SALUD OCUPACIONAL",
+                    "DPTO - TECNOLOGIA DE LA INFORMACION",
+                    "FLOTA VEHICULAR",
+                    "GERENCIA"
+                ];
+                localStorage.setItem('sucursales', JSON.stringify(sucursales));
+            }
+            
+            if (savedEppItems) {
+                eppItems = JSON.parse(savedEppItems);
+            } else {
+                // Elementos EPP por defecto
+                eppItems = [
+                    "Casco de seguridad",
+                    "Gafas de protección",
+                    "Guantes",
+                    "Chaleco reflectivo",
+                    "Botas de seguridad",
+                    "Arnés",
+                    "Protector auditivo",
+                    "Mascarilla",
+                    "Overol",
+                    "Cinturón de seguridad"
+                ];
+                localStorage.setItem('eppItems', JSON.stringify(eppItems));
+            }
+            
+            updateEmployeeLists();
+            updateEmployeesTable();
+            updateBranchesList();
+            updateEppItemsList();
+            renderEppCheckboxes();
+            updateEppFilter();
+            
+            // Cargar historial
+            loadHistory();
+            
+            // Cargar estadísticas
+            updateStats();
+        }
+        
+        // Configurar carga de archivos
+        function setupFileUpload() {
+            const fileInput = document.getElementById('fileInput');
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Obtener la primera hoja
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convertir a JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    // Procesar datos
+                    processEmployeeData(jsonData);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+        
+        // Procesar datos de empleados desde Excel
+        function processEmployeeData(data) {
+            employeesDatabase = data.map(row => {
+                return {
+                    name: row['NOMBRE COMPLETO'] || row['NOMBRE'] || '',
+                    branch: row['SUCURSAL'] || '',
+                    status: row['ESTADO'] || 'SIN ESTADO'
+                };
+            });
+            
+            // Guardar en localStorage
+            localStorage.setItem('employeesDatabase', JSON.stringify(employeesDatabase));
+            
+            // Actualizar listas y tablas
+            updateEmployeeLists();
+            updateEmployeesTable();
+            
+            // Mostrar mensaje de éxito
+            alert(`Base de datos cargada correctamente. ${employeesDatabase.length} empleados importados.`);
+        }
+        
+        // Actualizar tabla de empleados
+        function updateEmployeesTable() {
+            const tableBody = document.getElementById('employeesTableBody');
+            const branchFilter = document.getElementById('filterEmployeeBranch');
+            const statusFilter = document.getElementById('filterEmployeeStatus');
+            
+            // Limpiar tabla
+            tableBody.innerHTML = '';
+            
+            // Obtener sucursales únicas
+            const uniqueBranches = [...new Set(employeesDatabase.map(emp => emp.branch))].filter(b => b);
+            
+            // Actualizar filtro de sucursales
+            branchFilter.innerHTML = '<option value="">Todas las sucursales</option>';
+            uniqueBranches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                branchFilter.appendChild(option);
+            });
+            
+            // Aplicar filtros
+            const selectedBranch = branchFilter.value;
+            const selectedStatus = statusFilter.value;
+            
+            const filteredEmployees = employeesDatabase.filter(emp => {
+                const branchMatch = !selectedBranch || emp.branch === selectedBranch;
+                const statusMatch = !selectedStatus || emp.status === selectedStatus;
+                return branchMatch && statusMatch;
+            });
+            
+            // Llenar tabla
+            filteredEmployees.forEach(emp => {
+                const row = document.createElement('tr');
+                
+                // Nombre
+                const nameCell = document.createElement('td');
+                nameCell.textContent = emp.name;
+                row.appendChild(nameCell);
+                
+                // Sucursal
+                const branchCell = document.createElement('td');
+                branchCell.textContent = emp.branch;
+                row.appendChild(branchCell);
+                
+                // Estado
+                const statusCell = document.createElement('td');
+                const statusSelect = document.createElement('select');
+                statusSelect.className = 'status-select';
+                
+                const statusOptions = [
+                    'DOTACION', 'IMPLEMENTACION', 'INTERNAMIENTO', 
+                    'PERDIDA', 'ENTREGADO', 'FALTA FIRMAR', 'DETERIORADO', 'SIN ESTADO'
+                ];
+                
+                statusOptions.forEach(option => {
+                    const optElement = document.createElement('option');
+                    optElement.value = option;
+                    optElement.textContent = option;
+                    if (option === emp.status) {
+                        optElement.selected = true;
+                    }
+                    statusSelect.appendChild(optElement);
+                });
+                
+                statusSelect.addEventListener('change', function() {
+                    emp.status = this.value;
+                    localStorage.setItem('employeesDatabase', JSON.stringify(employeesDatabase));
+                    updateEmployeeLists();
+                });
+                
+                statusCell.appendChild(statusSelect);
+                row.appendChild(statusCell);
+                
+                // Acciones
+                const actionsCell = document.createElement('td');
+                const viewButton = document.createElement('button');
+                viewButton.className = 'action-button';
+                viewButton.innerHTML = '<i class="fas fa-eye"></i> Ver';
+                viewButton.onclick = function() {
+                    document.getElementById('summaryEmployee').value = emp.name;
+                    openTab('summaryTab');
+                    showEmployeeSummary();
+                    showEmployeeQuickStats(emp.name);
+                };
+                actionsCell.appendChild(viewButton);
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'action-button';
+                deleteButton.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteButton.style.background = 'var(--secondary)';
+                deleteButton.style.marginLeft = '5px';
+                deleteButton.onclick = function() {
+                    if (confirm(`¿Está seguro de eliminar a ${emp.name}?`)) {
+                        deleteEmployee(emp.name);
+                    }
+                };
+                actionsCell.appendChild(deleteButton);
+                
+                row.appendChild(actionsCell);
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Si no hay empleados
+            if (filteredEmployees.length === 0) {
+                const emptyRow = document.createElement('tr');
+                const emptyCell = document.createElement('td');
+                emptyCell.colSpan = 4;
+                emptyCell.textContent = 'No hay empleados que coincidan con los filtros';
+                emptyCell.className = 'no-results';
+                emptyRow.appendChild(emptyCell);
+                tableBody.appendChild(emptyRow);
+            }
+        }
+        
+        // Eliminar empleado
+        function deleteEmployee(employeeName) {
+            employeesDatabase = employeesDatabase.filter(emp => emp.name !== employeeName);
+            localStorage.setItem('employeesDatabase', JSON.stringify(employeesDatabase));
+            updateEmployeesTable();
+            updateEmployeeLists();
+            alert(`Empleado ${employeeName} eliminado correctamente.`);
+        }
+        
+        // Agregar nuevo empleado
+        function addNewEmployee() {
+            const nameInput = document.getElementById('newEmployeeName');
+            const branchSelect = document.getElementById('newEmployeeBranch');
+            
+            const name = nameInput.value.trim();
+            const branch = branchSelect.value;
+            
+            if (!name) {
+                alert('Por favor, ingrese el nombre del empleado.');
+                return;
+            }
+            
+            if (!branch) {
+                alert('Por favor, seleccione una sucursal.');
+                return;
+            }
+            
+            // Verificar si el empleado ya existe
+            if (employeesDatabase.some(emp => emp.name === name)) {
+                alert('Este empleado ya existe en la base de datos.');
+                return;
+            }
+            
+            // Agregar nuevo empleado
+            employeesDatabase.push({
+                name: name,
+                branch: branch,
+                status: 'SIN ESTADO'
+            });
+            
+            // Guardar en localStorage
+            localStorage.setItem('employeesDatabase', JSON.stringify(employeesDatabase));
+            
+            // Actualizar listas y tablas
+            updateEmployeesTable();
+            updateEmployeeLists();
+            
+            // Limpiar formulario
+            nameInput.value = '';
+            branchSelect.selectedIndex = 0;
+            
+            alert(`Empleado ${name} agregado correctamente.`);
+        }
+        
+        // Agregar nueva sucursal
+        function addNewBranch() {
+            const nameInput = document.getElementById('newBranchName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Por favor, ingrese el nombre de la sucursal.');
+                return;
+            }
+            
+            // Verificar si la sucursal ya existe
+            if (sucursales.includes(name)) {
+                alert('Esta sucursal ya existe.');
+                return;
+            }
+            
+            // Agregar nueva sucursal
+            sucursales.push(name);
+            
+            // Guardar en localStorage
+            localStorage.setItem('sucursales', JSON.stringify(sucursales));
+            
+            // Actualizar listas
+            updateBranchesList();
+            updateEmployeeLists();
+            
+            // Limpiar formulario
+            nameInput.value = '';
+            
+            alert(`Sucursal ${name} agregada correctamente.`);
+        }
+        
+        // Eliminar sucursal
+        function deleteBranch(branchName) {
+            if (confirm(`¿Está seguro de eliminar la sucursal ${branchName}?`)) {
+                // Eliminar sucursal
+                sucursales = sucursales.filter(b => b !== branchName);
+                
+                // Guardar en localStorage
+                localStorage.setItem('sucursales', JSON.stringify(sucursales));
+                
+                // Actualizar listas
+                updateBranchesList();
+                updateEmployeeLists();
+                
+                alert(`Sucursal ${branchName} eliminada correctamente.`);
+            }
+        }
+        
+        // Actualizar lista de sucursales
+        function updateBranchesList() {
+            const branchesList = document.getElementById('branchesList');
+            const newEmployeeBranch = document.getElementById('newEmployeeBranch');
+            
+            // Limpiar listas
+            branchesList.innerHTML = '';
+            newEmployeeBranch.innerHTML = '<option value="">Seleccionar sucursal</option>';
+            
+            // Llenar lista de sucursales
+            sucursales.forEach(branch => {
+                // Para la lista de administración
+                const listItem = document.createElement('div');
+                listItem.className = 'item-list-item';
+                listItem.innerHTML = `
+                    <span>${branch}</span>
+                    <button class="delete-btn" onclick="deleteBranch('${branch}')"><i class="fas fa-trash"></i></button>
+                `;
+                branchesList.appendChild(listItem);
+                
+                // Para el selector de nuevo empleado
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                newEmployeeBranch.appendChild(option);
+            });
+        }
+        
+        // Agregar nuevo elemento EPP
+        function addNewEppItem() {
+            const nameInput = document.getElementById('newEppItem');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Por favor, ingrese el nombre del elemento EPP.');
+                return;
+            }
+            
+            // Verificar si el elemento ya existe
+            if (eppItems.includes(name)) {
+                alert('Este elemento EPP ya existe.');
+                return;
+            }
+            
+            // Agregar nuevo elemento
+            eppItems.push(name);
+            
+            // Guardar en localStorage
+            localStorage.setItem('eppItems', JSON.stringify(eppItems));
+            
+            // Actualizar listas
+            updateEppItemsList();
+            renderEppCheckboxes();
+            updateEppFilter();
+            
+            // Limpiar formulario
+            nameInput.value = '';
+            
+            alert(`Elemento EPP ${name} agregado correctamente.`);
+        }
+        
+        // Eliminar elemento EPP
+        function deleteEppItem(itemName) {
+            if (confirm(`¿Está seguro de eliminar el elemento EPP ${itemName}?`)) {
+                // Eliminar elemento
+                eppItems = eppItems.filter(item => item !== itemName);
+                
+                // Guardar en localStorage
+                localStorage.setItem('eppItems', JSON.stringify(eppItems));
+                
+                // Actualizar listas
+                updateEppItemsList();
+                renderEppCheckboxes();
+                updateEppFilter();
+                
+                alert(`Elemento EPP ${itemName} eliminado correctamente.`);
+            }
+        }
+        
+        // Actualizar lista de elementos EPP
+        function updateEppItemsList() {
+            const eppItemsList = document.getElementById('eppItemsList');
+            
+            // Limpiar lista
+            eppItemsList.innerHTML = '';
+            
+            // Llenar lista de elementos EPP
+            eppItems.forEach(item => {
+                const listItem = document.createElement('div');
+                listItem.className = 'item-list-item';
+                listItem.innerHTML = `
+                    <span>${item}</span>
+                    <button class="delete-btn" onclick="deleteEppItem('${item}')"><i class="fas fa-trash"></i></button>
+                `;
+                eppItemsList.appendChild(listItem);
+            });
+        }
+        
+        // Renderizar checkboxes de EPP
+        function renderEppCheckboxes() {
+            const eppContainer = document.getElementById('eppItemsContainer');
+            
+            // Limpiar contenedor
+            eppContainer.innerHTML = '';
+            
+            // Crear checkboxes para cada elemento EPP
+            eppItems.forEach((item, index) => {
+                const eppId = `epp${index + 1}`;
+                const qtyId = `qty${index + 1}`;
+                
+                const eppItem = document.createElement('div');
+                eppItem.className = 'epp-item';
+                eppItem.innerHTML = `
+                    <input type="checkbox" id="${eppId}" value="${item}" data-default-quantity="1">
+                    <label for="${eppId}">${item}</label>
+                    <div class="quantity-input">
+                        <label for="${qtyId}">Cant:</label>
+                        <input type="number" id="${qtyId}" min="1" value="1" class="epp-quantity" disabled>
+                    </div>
+                `;
+                eppContainer.appendChild(eppItem);
+            });
+            
+            // Configurar event listeners para los nuevos checkboxes
+            setupCheckboxListeners();
+        }
+        
+        // Actualizar filtro de EPP
+        function updateEppFilter() {
+            const eppFilter = document.getElementById('filterEPP');
+            
+            // Limpiar filtro
+            eppFilter.innerHTML = '<option value="">Todos los EPP</option>';
+            
+            // Llenar filtro con elementos EPP
+            eppItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                eppFilter.appendChild(option);
+            });
+        }
+        
+        // Configurar event listeners para checkboxes
+        function setupCheckboxListeners() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const id = this.id;
+                    const quantityInput = document.querySelector(`#qty${id.substring(3)}`);
+                    if (quantityInput) {
+                        quantityInput.disabled = !this.checked;
+                    }
+                });
+            });
+        }
+        
+        // Verificar estado de conexión
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        
+        function updateOnlineStatus() {
+            const offlineWarning = document.getElementById('offlineWarning');
+            const syncStatus = document.getElementById('syncStatus');
+            
+            if (!navigator.onLine) {
+                offlineWarning.style.display = 'block';
+                syncStatus.innerHTML = '<i class="fas fa-cloud-slash"></i> Modo sin conexión';
+                syncStatus.style.color = '#e74c3c';
+            } else {
+                offlineWarning.style.display = 'none';
+                syncStatus.innerHTML = '<i class="fas fa-cloud"></i> Conectado a Google Sheets';
+                syncStatus.style.color = '#7f8c8d';
+            }
+        }
+        
+        // Comprobar estado al cargar
+        updateOnlineStatus();
+        
+        // Funcionalidad de pestañas
+        function openTab(tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablink");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            event.currentTarget.className += " active";
+            
+            // Si es la pestaña de resumen, actualizar la lista de empleados
+            if (tabName === 'summaryTab') {
+                updateEmployeeLists();
+            }
+            
+            // Si es la pestaña de empleados, actualizar la tabla
+            if (tabName === 'employeesTab') {
+                updateEmployeesTable();
+            }
+            
+            // Si es la pestaña de administración, actualizar las listas
+            if (tabName === 'managementTab') {
+                updateBranchesList();
+                updateEppItemsList();
+            }
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            const records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+            
+            // Calcular total de entregas
+            document.getElementById('totalDeliveries').textContent = records.length;
+            
+            // Calcular empleados únicos
+            const employees = [...new Set(records.map(record => record.employeeName))];
+            document.getElementById('totalEmployees').textContent = employees.length;
+            
+            // Calcular total de EPP entregados
+            let totalEPP = 0;
+            records.forEach(record => {
+                record.eppDetails.forEach(detail => {
+                    totalEPP += detail.quantity;
+                });
+            });
+            document.getElementById('totalEPP').textContent = totalEPP;
+        }
+        
+        // Actualizar listas de empleados
+        function updateEmployeeLists() {
+            const records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+            const employees = [...new Set(records.map(record => record.employeeName))].sort();
+            
+            // Obtener sucursales únicas
+            const uniqueBranches = [...new Set(employeesDatabase.map(emp => emp.branch))].filter(b => b);
+            
+            const employeeList = document.getElementById('employeeList');
+            const filterEmployee = document.getElementById('filterEmployee');
+            const summaryEmployee = document.getElementById('summaryEmployee');
+            const branchFilter = document.getElementById('branchFilter');
+            
+            // Limpiar listas excepto la primera opción
+            employeeList.innerHTML = '';
+            filterEmployee.innerHTML = '<option value="">Todos los empleados</option>';
+            summaryEmployee.innerHTML = '<option value="">Seleccione un empleado</option>';
+            branchFilter.innerHTML = '<option value="">Todas las sucursales</option>';
+            
+            // Agregar sucursales al filtro
+            uniqueBranches.forEach(sucursal => {
+                const option = document.createElement('option');
+                option.value = sucursal;
+                option.textContent = sucursal;
+                branchFilter.appendChild(option);
+            });
+            
+            // Agregar empleados a las listas
+            employees.forEach(employee => {
+                const option1 = document.createElement('option');
+                option1.value = employee;
+                
+                const option2 = document.createElement('option');
+                option2.value = employee;
+                option2.textContent = employee;
+                
+                const option3 = document.createElement('option');
+                option3.value = employee;
+                option3.textContent = employee;
+                
+                employeeList.appendChild(option1);
+                filterEmployee.appendChild(option2);
+                summaryEmployee.appendChild(option3);
+            });
+            
+            // Si se selecciona un empleado en el resumen, mostrar su información
+            summaryEmployee.addEventListener('change', function() {
+                const employeeName = this.value;
+                showEmployeeSummary();
+                showEmployeeQuickStats(employeeName);
+            });
+            
+            // Si se cambia el filtro de sucursal, actualizar la lista de empleados
+            branchFilter.addEventListener('change', function() {
+                updateEmployeeLists();
+            });
+        }
+        
+        // Mostrar resumen del empleado
+        function showEmployeeSummary() {
+            const employeeName = document.getElementById('summaryEmployee').value;
+            const records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+            const employeeRecords = records.filter(record => record.employeeName === employeeName);
+            
+            const summaryDiv = document.getElementById('employeeSummary');
+            
+            if (!employeeName) {
+                summaryDiv.innerHTML = '<p>Seleccione un empleado para ver su historial de EPP</p>';
+                return;
+            }
+            
+            if (employeeRecords.length === 0) {
+                summaryDiv.innerHTML = `<p>No hay registros para ${employeeName}</p>`;
+                return;
+            }
+            
+            // Calcular resumen de EPP por empleado
+            const eppSummary = {};
+            employeeRecords.forEach(record => {
+                record.eppDetails.forEach(detail => {
+                    if (!eppSummary[detail.name]) {
+                        eppSummary[detail.name] = 0;
+                    }
+                    eppSummary[detail.name] += detail.quantity;
+                });
+            });
+            
+            // Crear HTML del resumen
+            let html = `<h3>Resumen de EPP para ${employeeName}</h3>`;
+            html += `<p>Total de entregas: ${employeeRecords.length}</p>`;
+            html += '<div class="summary-list">';
+            
+            for (const [epp, quantity] of Object.entries(eppSummary)) {
+                html += `
+                    <div class="summary-item">
+                        <span>${epp}</span>
+                        <span>Cantidad total: ${quantity}</span>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            
+            // Agregar últimas entregas
+            html += '<h3>Últimas entregas</h3>';
+            employeeRecords.slice(-5).reverse().forEach(record => {
+                html += `
+                    <div class="history-item">
+                        <strong>Fecha: ${record.deliveryDate}</strong><br>
+                        EPP: ${record.eppList}<br>
+                        Estado: ${record.status}<br>
+                        ${record.observations ? `Obs: ${record.observations}` : ''}
+                    </div>
+                `;
+            });
+            
+            summaryDiv.innerHTML = html;
+        }
+        
+        // Mostrar estadísticas rápidas del empleado
+        function showEmployeeQuickStats(employeeName) {
+            const records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+            const employeeRecords = records.filter(record => record.employeeName === employeeName);
+            
+            const quickStatsDiv = document.getElementById('employeeQuickStats');
+            
+            if (employeeRecords.length === 0) {
+                quickStatsDiv.innerHTML = '';
+                return;
+            }
+            
+            // Calcular estadísticas
+            const totalDeliveries = employeeRecords.length;
+            
+            let totalEPP = 0;
+            employeeRecords.forEach(record => {
+                record.eppDetails.forEach(detail => {
+                    totalEPP += detail.quantity;
+                });
+            });
+            
+            // Obtener la última fecha de entrega
+            const lastDelivery = employeeRecords.reduce((latest, record) => {
+                return new Date(record.deliveryDate) > new Date(latest.deliveryDate) ? record : latest;
+            }, employeeRecords[0]);
+            
+            // Obtener el estado actual del empleado
+            const employee = employeesDatabase.find(emp => emp.name === employeeName);
+            const currentStatus = employee ? employee.status : 'SIN ESTADO';
+            
+            // Crear HTML de estadísticas rápidas
+            quickStatsDiv.innerHTML = `
+                <div class="quick-stat">
+                    <div class="quick-stat-number">${totalDeliveries}</div>
+                    <div class="quick-stat-label">Entregas totales</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-number">${totalEPP}</div>
+                    <div class="quick-stat-label">EPP entregados</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-number">${lastDelivery.deliveryDate}</div>
+                    <div class="quick-stat-label">Última entrega</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-number">${currentStatus}</div>
+                    <div class="quick-stat-label">Estado actual</div>
+                </div>
+            `;
+        }
+        
+        // Configurar buscador de empleados
+        function setupEmployeeSearch() {
+            const searchInput = document.getElementById('employeeSearch');
+            const employeeList = document.getElementById('employeeListContainer');
+            const summarySelect = document.getElementById('summaryEmployee');
+            const branchFilter = document.getElementById('branchFilter');
+            
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const selectedBranch = branchFilter.value;
+                
+                // Filtrar empleados según el término de búsqueda y sucursal
+                const filteredEmployees = employeesDatabase.filter(employee => {
+                    const matchesName = employee.name.toLowerCase().includes(searchTerm);
+                    const matchesBranch = !selectedBranch || employee.branch === selectedBranch;
+                    return matchesName && matchesBranch;
+                });
+                
+                // Mostrar u ocultar la lista de resultados
+                if (searchTerm.length > 1 && filteredEmployees.length > 0) {
+                    employeeList.innerHTML = '';
+                    
+                    filteredEmployees.forEach(employee => {
+                        const listItem = document.createElement('div');
+                        listItem.className = 'employee-list-item';
+                        listItem.innerHTML = `
+                            <span>${employee.name}</span>
+                            <span class="employee-branch">${employee.branch}</span>
+                        `;
+                        listItem.addEventListener('click', function() {
+                            searchInput.value = employee.name;
+                            employeeList.style.display = 'none';
+                            
+                            // Seleccionar el empleado en el dropdown
+                            for (let i = 0; i < summarySelect.options.length; i++) {
+                                if (summarySelect.options[i].value === employee.name) {
+                                    summarySelect.selectedIndex = i;
+                                    showEmployeeSummary();
+                                    showEmployeeQuickStats(employee.name);
+                                    break;
+                                }
+                            }
+                        });
+                        employeeList.appendChild(listItem);
+                    });
+                    
+                    employeeList.style.display = 'block';
+                } else if (searchTerm.length > 1 && filteredEmployees.length === 0) {
+                    employeeList.innerHTML = '<div class="no-results">No se encontraron empleados</div>';
+                    employeeList.style.display = 'block';
+                } else {
+                    employeeList.style.display = 'none';
+                }
+            });
+            
+            // Ocultar la lista de resultados al hacer clic fuera
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !employeeList.contains(e.target)) {
+                    employeeList.style.display = 'none';
+                }
+            });
+        }
+        
+        // Guardar datos
+        function saveData() {
+            const employeeName = document.getElementById('employeeName').value;
+            const deliveryDate = document.getElementById('deliveryDate').value;
+            const observations = document.getElementById('observations').value;
+            const status = document.getElementById('eppStatus').value;
+            
+            if (!employeeName || !deliveryDate) {
+                alert('Por favor, complete los campos obligatorios: Nombre y Fecha');
+                return;
+            }
+            
+            // Obtener EPP seleccionado con cantidades
+            const eppDetails = [];
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('Seleccione al menos un elemento de EPP');
+                return;
+            }
+            
+            checkboxes.forEach(checkbox => {
+                const id = checkbox.id;
+                const quantityInput = document.querySelector(`#qty${id.substring(3)}`);
+                const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+                
+                eppDetails.push({
+                    name: checkbox.value,
+                    quantity: quantity
+                });
+            });
+            
+            const eppList = eppDetails.map(detail => `${detail.name} (x${detail.quantity})`).join(', ');
+            
+            // Crear objeto con los datos
+            const record = {
+                employeeName,
+                deliveryDate,
+                eppList,
+                eppDetails,
+                status,
+                observations,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Mostrar mensaje de éxito
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            
+            // Limpiar formulario
+            document.getElementById('employeeName').value = '';
+            document.getElementById('observations').value = '';
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Restablecer cantidades a valores por defecto y deshabilitarlas
+            document.querySelectorAll('.epp-quantity').forEach(input => {
+                input.value = input.previousElementSibling.getAttribute('data-default-quantity') || '1';
+                input.disabled = true;
+            });
+            
+            // Ocultar mensaje después de 3 segundos
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+            
+            // Guardar en almacenamiento local
+            saveToLocalStorage(record);
+            
+            // Actualizar estado del empleado en la base de datos
+            updateEmployeeStatus(employeeName, status);
+            
+            // Actualizar listas de empleados
+            updateEmployeeLists();
+            
+            // Actualizar estadísticas
+            updateStats();
+        }
+        
+        // Actualizar estado del empleado
+        function updateEmployeeStatus(employeeName, status) {
+            const employeeIndex = employeesDatabase.findIndex(emp => emp.name === employeeName);
+            
+            if (employeeIndex !== -1) {
+                employeesDatabase[employeeIndex].status = status;
+                localStorage.setItem('employeesDatabase', JSON.stringify(employeesDatabase));
+                updateEmployeesTable();
+            }
+        }
+        
+        function saveToLocalStorage(record) {
+            let records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+            records.push(record);
+            localStorage.setItem('eppRecords', JSON.stringify(records));
+        }
+        
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '<p>Cargando historial...</p>';
+            
+            // Obtener filtros
+            const employeeFilter = document.getElementById('filterEmployee').value;
+            const eppFilter = document.getElementById('filterEPP').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            
+            setTimeout(() => {
+                let records = JSON.parse(localStorage.getItem('eppRecords')) || [];
+                
+                // Aplicar filtros
+                if (employeeFilter) {
+                    records = records.filter(record => record.employeeName === employeeFilter);
+                }
+                
+                if (eppFilter) {
+                    records = records.filter(record => record.eppList.includes(eppFilter));
+                }
+                
+                if (statusFilter) {
+                    records = records.filter(record => record.status === statusFilter);
+                }
+                
+                if (dateFilter) {
+                    records = records.filter(record => record.deliveryDate === dateFilter);
+                }
+                
+                if (records.length === 0) {
+                    historyList.innerHTML = '<p>No hay registros que coincidan con los filtros</p>';
+                    return;
+                }
+                
+                // Ordenar por fecha (más reciente primero)
+                records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                historyList.innerHTML = '';
+                
+                records.forEach(record => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <strong>${record.employeeName}</strong><br>
+                        <small>${record.deliveryDate}</small><br>
+                        EPP: ${record.eppList}<br>
+                        Estado: <span class="employee-status status-${record.status.toLowerCase().replace(' ', '-')}">${record.status}</span><br>
+                        ${record.observations ? `Obs: ${record.observations}` : ''}
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+            }, 500);
+        }
+        
+        // Cargar historial al abrir la pestaña
+        document.querySelector('.tablink[onclick="openTab(\'historyTab\')"]').addEventListener('click', function() {
+            loadHistory();
+            updateEmployeeLists();
+        });
+        
+        // Añadir event listeners para los filtros
+        document.getElementById('filterEmployee').addEventListener('change', loadHistory);
+        document.getElementById('filterEPP').addEventListener('change', loadHistory);
+        document.getElementById('filterStatus').addEventListener('change', loadHistory);
+        document.getElementById('filterDate').addEventListener('change', loadHistory);
+        document.getElementById('filterEmployeeBranch').addEventListener('change', updateEmployeesTable);
+        document.getElementById('filterEmployeeStatus').addEventListener('change', updateEmployeesTable);
+        
+        // Instalar como PWA
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        installButton.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
